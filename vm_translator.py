@@ -6,5 +6,5 @@ class VMTranslator:
     
     def translate(self):
         parser = Parser(self.lines)
-        while parser.next_line():
-            print(parser.command, parser.segment, parser.value)
+        while parser.advance():
+            print(parser.command_type, parser.arg1, parser.arg2)

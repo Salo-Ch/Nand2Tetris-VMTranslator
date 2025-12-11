@@ -1,17 +1,18 @@
 from typing import Generator
+from enum import Enum
 
 class Parser:
     def __init__(self, lines: Generator) -> None:
         self.lines: Generator = lines
 
-        self.command = None
-        self.segment = None
-        self.value = None
+        self.command_type: CommandType
+        self.arg1: str
+        self.arg2: int
     
-    def next_line(self):
+    def advance(self):
         """Parses the next line of the .vm file.
-        Returns True if the next line was read.
-        Return False if the end of the Generator was reached.
+        Returns True if the next line was parsed.
+        Returns False if the end of the file was reached.
         """
         # This for loop won't read from the start each time
         # It will continue from where it left off last
@@ -23,11 +24,23 @@ class Parser:
                 continue
 
             parts = line.split(" ")
-            self.command = parts[0]
-            if self.command == "push" or self.command == "pop":
-                self.segment = parts[1]
-                self.value = int(parts[2])
+            match parts[0]:
+                case "push":
+                    self.command_type = CommandType.PUSH
+                case "pop":
+                    self.command_type = CommandType.POP
+                case "add" | "sub" | "neg" | "eq" | "gt" | "lt" | "and" | "or" | "not":
+                    self.command_type = CommandType.ARITHMETIC
             
+            if self.command_type == CommandType.PUSH or self.command_type == CommandType.POP:
+                self.arg1 = parts[1]
+                self.arg2 = int(parts[2])
+            elif self.command_type == CommandType.ARITHMETIC:
+                self.arg1 = parts[0]
             return True
-        
         return False
+
+class CommandType(Enum):
+    ARITHMETIC = 1
+    PUSH = 2
+    POP = 3
