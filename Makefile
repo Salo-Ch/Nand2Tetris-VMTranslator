@@ -40,3 +40,6 @@
 # Beginning of the actual Makefile
 all:
 	chmod a+x *
+
+rmasm:
+	rm *.asm
