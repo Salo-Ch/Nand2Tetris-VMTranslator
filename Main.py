@@ -9,10 +9,10 @@ def main():
 
     with open(sys.argv[1], "r") as f:
         translator = VMTranslator(read_file(f))
-    
-    out = translator.translate()
-    with open(sys.argv[1].split('.')[0] + ".asm", "w") as f:
-        f.writelines(out)
+        out = translator.translate()
+        
+        with open(sys.argv[1].split('.')[0] + ".asm", "w") as f:
+            f.writelines(out)
 
 def read_file(f):
     for line in f:
