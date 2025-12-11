@@ -16,7 +16,7 @@ def main():
             if parser.command_type == CommandType.ARITHMETIC:
                 pass
             if parser.command_type == CommandType.PUSH or parser.command_type == CommandType.POP:
-                pass
+                code_writer.write_push_pop(parser.command_type, parser.arg1, parser.arg2)
 
 def read_file(f):
     for line in f:
