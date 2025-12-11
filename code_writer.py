@@ -1,7 +1,7 @@
 from parser import CommandType
 
 class CodeWriter:
-    push_asm = """//push {segment} {index}
+    push_asm = """//push {comment}
 @{index}
 D=A
 @{seglbl}
@@ -12,7 +12,7 @@ M=D
 @SP
 M=M+1
 """
-    push_constant_asm = """//push constant {i}
+    push_constant_asm = """//push {comment}
 @{i}
 D=A
 @SP
@@ -21,7 +21,7 @@ M=D
 @SP
 M=M+1
 """
-    pop_asm = """//pop {segment} {index}
+    pop_asm = """//pop {comment}
 @{index}
 D=A
 @{seglbl}
@@ -43,25 +43,39 @@ M=D
     }
 
     def __init__(self, file_name) -> None:
-        self.file = open(file_name, "w")
+        self.file_name = file_name
+        self.file = open(file_name + ".asm", "w")
     
     def write_arithmetic(self, command: str):
         pass
 
     def write_push_pop(self, command: CommandType, segment: str, index: int):
-        if segment == "constant":
-            asm = CodeWriter.push_constant_asm.format(i=index)
-            self.file.write(asm)
-            return        
-        elif segment == "temp":
-            seg_offset = str(5)
-        else:
-            seg_offset = CodeWriter.segment_labels[segment]
-            
+        match segment:
+            case "constant":
+                asm = CodeWriter.push_constant_asm.format(comment=f"constant {index}")
+                self.file.write(asm)
+                return
+            # case "static":
+            #     comment = f"static {index} -- from file {self.file_name}"
+            case "temp":
+                seg_offset = str(5)
+                comment = f"temp {index}"
+            case "pointer":
+                comment = f"pointer {index}"
+                if index == 0:
+                    seg_offset = CodeWriter.segment_labels["this"]
+                else:
+                    seg_offset = CodeWriter.segment_labels["that"]
+                index = 0
+                
+            case _:
+                seg_offset = CodeWriter.segment_labels[segment]
+                comment = f"{segment} {index}"
+
         if command == CommandType.PUSH:
-            asm = CodeWriter.push_asm.format(segment=segment, index=index, seglbl=seg_offset)
+            asm = CodeWriter.push_asm.format(comment=comment, index=index, seglbl=seg_offset)
         else:
-            asm = CodeWriter.pop_asm.format(segment=segment, index=index, seglbl=seg_offset)
+            asm = CodeWriter.pop_asm.format(comment=comment, index=index, seglbl=seg_offset)
         self.file.write(asm)
             
 

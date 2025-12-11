@@ -10,7 +10,7 @@ def main():
 
     with open(sys.argv[1], "r") as f:
         parser = Parser(read_file(f))
-        code_writer = CodeWriter(sys.argv[1].split('.')[0] + ".asm")
+        code_writer = CodeWriter(sys.argv[1].split('.')[0])
         
         while parser.advance():
             if parser.command_type == CommandType.ARITHMETIC:
