@@ -1,18 +1,22 @@
 import sys
-from vm_translator import VMTranslator
+
+from parser import Parser, CommandType
+from code_writer import CodeWriter
 
 def main():
-    """Reads the file given, passes it to the VMTranslator, and writes it into the output file."""
     if len(sys.argv) < 2:
         print("File not specified")
         return
 
     with open(sys.argv[1], "r") as f:
-        translator = VMTranslator(read_file(f))
-        out = translator.translate()
+        parser = Parser(read_file(f))
+        code_writer = CodeWriter(sys.argv[1].split('.')[0] + ".asm")
         
-        # with open(sys.argv[1].split('.')[0] + ".asm", "w") as f:
-        #     f.writelines(out)
+        while parser.advance():
+            if parser.command_type == CommandType.ARITHMETIC:
+                pass
+            if parser.command_type == CommandType.PUSH or parser.command_type == CommandType.POP:
+                pass
 
 def read_file(f):
     for line in f:

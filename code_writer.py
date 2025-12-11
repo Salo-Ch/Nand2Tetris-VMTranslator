@@ -1,2 +1,12 @@
 class CodeWriter:
-    pass
+    def __init__(self, file_name) -> None:
+        self.file = open(file_name, "w")
+    
+    def write_arithmetic(self):
+        pass
+
+    def write_push_pop(self):
+        pass
+
+    def close(self):
+        self.file.close()
