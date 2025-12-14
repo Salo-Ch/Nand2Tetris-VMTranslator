@@ -2,8 +2,8 @@ from typing import Generator
 from enum import Enum
 
 class Parser:
-    def __init__(self, lines: Generator) -> None:
-        self.lines: Generator = lines
+    def __init__(self, file) -> None:
+        self.lines: Generator = Parser.read_file(file)
 
         self.command_type: CommandType
         self.arg1: str
@@ -39,6 +39,11 @@ class Parser:
                 self.arg1 = parts[0]
             return True
         return False
+    
+    @staticmethod
+    def read_file(file):
+        for line in file:
+            yield line
 
 class CommandType(Enum):
     ARITHMETIC = 1

@@ -86,13 +86,8 @@ M=M+1"""
         "that": "THAT"
     }
 
-    def __init__(self, file_name: str) -> None:
-        self.file = open(file_name  + ".asm", "w")
-
-        if "\\" in file_name:
-            file_name = file_name.split("\\")[-1]
-        if "/" in file_name:
-            file_name = file_name.split("/")[-1]
+    def __init__(self, file, file_name: str) -> None:
+        self.file = file
         self.file_name = file_name
 
         self.cmp_count = 0
