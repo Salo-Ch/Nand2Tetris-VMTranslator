@@ -13,9 +13,18 @@ M=D
 @SP
 M=M+1
 """
-    push_fixed_asm = """//push {comment}
+    push_constant_asm = """//push {comment}
 @{index}{seglbl}
 D=A
+@SP
+A=M
+M=D
+@SP
+M=M+1
+"""
+    push_fixed_asm = """//push {comment}
+@{index}{seglbl}
+D=M
 @SP
 A=M
 M=D
@@ -126,7 +135,10 @@ M=-1
         seg_offset = ""
 
         match segment:
-            case "constant" | "temp" | "static" | "pointer":
+            case "constant":
+                pushasm = CodeWriter.push_constant_asm
+                popasm = ""
+            case "temp" | "static" | "pointer":
                 pushasm = CodeWriter.push_fixed_asm
                 popasm = CodeWriter.pop_fixed_asm
             case _:
