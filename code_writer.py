@@ -64,16 +64,20 @@ A=A-1
 A=M-1
 """
 
-    pop2push1jump_asm = pop2push1_asm + """M=M-D
-@{label}_TRUE
-M;{jump}
-M=0
-@{label}_END
+    pop2push1jump_asm = pop2push1_asm + """D=M-D
+@{label}.TRUE
+D;{jump}
+D=0
+@{label}.END
 0;JMP
-({label}_TRUE)
-M=-1
-({label}_END)
-"""
+({label}.TRUE)
+D=-1
+({label}.END)
+@SP
+AM=M-1
+M=D
+@SP
+M=M+1"""
 
     segment_labels = {
         "local": "LCL",
@@ -91,14 +95,15 @@ M=-1
             file_name = file_name.split("/")[-1]
         self.file_name = file_name
 
-        self.eq_count = 0
-        self.gt_count = 0
-        self.lt_count = 0
+        self.cmp_count = 0
     
     def write_arithmetic(self, command: str):
         match command:
             case "neg" | "not":
                 asm = CodeWriter.pop1push1_asm
+            case "eq" | "gt" | "lt":
+                asm = CodeWriter.pop2push1jump_asm.format(command=command, jump=f"J{command.upper()}", label=f"{self.file_name}.CMP.{self.cmp_count}")
+                self.cmp_count+=1
             case _:
                 asm = CodeWriter.pop2push1_asm
         
@@ -109,21 +114,13 @@ M=-1
                 asm += "M=M-D"
             case "neg":
                 asm += "M=-M"
-            case "eq":
-                asm = CodeWriter.pop2push1jump_asm.format(jump="JEQ", label=f"{self.file_name}.EQ.{self.eq_count}")
-                self.eq_count+=1
-            case "gt":
-                asm = CodeWriter.pop2push1jump_asm.format(jump="JGT", label=f"{self.file_name}.GT.{self.gt_count}")
-                self.gt_count+=1
-            case "lt":
-                asm = CodeWriter.pop2push1jump_asm.format(jump="JLT", label=f"{self.file_name}.LT.{self.lt_count}")
-                self.lt_count+=1
             case "and":
                 asm += "M=D&M"
             case "or":
                 asm += "M=D|M"
             case "not":
                 asm += "M=!M"
+        
         asm += "\n"
         asm = asm.format(command=command)
 
