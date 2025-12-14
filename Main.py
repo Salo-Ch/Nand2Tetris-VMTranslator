@@ -14,7 +14,7 @@ def main():
         
         while parser.advance():
             if parser.command_type == CommandType.ARITHMETIC:
-                pass
+                code_writer.write_arithmetic(parser.arg1)
             if parser.command_type == CommandType.PUSH or parser.command_type == CommandType.POP:
                 code_writer.write_push_pop(parser.command_type, parser.arg1, parser.arg2)
 

@@ -38,11 +38,32 @@ M=D
 """
     pop_fixed_asm = """//pop {comment}
 @SP
-M=M-1
-A=M
+AM=M-1
 D=M
 @{index}{seglbl}
 M=D
+"""
+
+    pop2push1_asm = """//{command}
+@SP
+AM=M-1
+D=M
+A=A-1
+"""
+    pop1push1_asm = """//{command}
+@SP
+A=M-1
+"""
+
+    pop2push1jump_asm = pop2push1_asm + """M=M-D
+@{label}_TRUE
+M;{jump}
+M=0
+@{label}_END
+0;JMP
+({label}_TRUE)
+M=-1
+({label}_END)
 """
 
     segment_labels = {
@@ -60,9 +81,44 @@ M=D
         if "/" in file_name:
             file_name = file_name.split("/")[-1]
         self.file_name = file_name
+
+        self.eq_count = 0
+        self.gt_count = 0
+        self.lt_count = 0
     
     def write_arithmetic(self, command: str):
-        pass
+        match command:
+            case "neg" | "not":
+                asm = CodeWriter.pop1push1_asm
+            case _:
+                asm = CodeWriter.pop2push1_asm
+        
+        match command:
+            case "add":
+                asm += "M=D+M"
+            case "sub":
+                asm += "M=M-D"
+            case "neg":
+                asm += "M=-M"
+            case "eq":
+                asm = CodeWriter.pop2push1jump_asm.format(jump="JEQ", label=f"{self.file_name}.EQ.{self.eq_count}")
+                self.eq_count+=1
+            case "gt":
+                asm = CodeWriter.pop2push1jump_asm.format(jump="JGT", label=f"{self.file_name}.GT.{self.gt_count}")
+                self.gt_count+=1
+            case "lt":
+                asm = CodeWriter.pop2push1jump_asm.format(jump="JLT", label=f"{self.file_name}.LT.{self.lt_count}")
+                self.lt_count+=1
+            case "and":
+                asm += "M=D&M"
+            case "or":
+                asm += "M=D|M"
+            case "not":
+                asm += "M=!M"
+        asm += "\n"
+        asm = asm.format(command=command)
+
+        self.file.write(asm)
 
     def write_push_pop(self, command: CommandType, segment: str, index: int):
         comment = f"{segment} {index}"
