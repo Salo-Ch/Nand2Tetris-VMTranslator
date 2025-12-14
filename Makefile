@@ -42,4 +42,4 @@ all:
 	chmod a+x *
 
 rmasm:
-	rm *.asm
+	find ./ -type f -name "*.asm" -delete
