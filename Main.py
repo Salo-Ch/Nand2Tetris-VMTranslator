@@ -10,7 +10,11 @@ def main():
 
     with open(sys.argv[1], "r") as f:
         parser = Parser(read_file(f))
-        code_writer = CodeWriter(sys.argv[1].split('.')[0])
+        if sys.argv[1].startswith("."):
+            path = "." + sys.argv[1].split('.')[1]
+        else:
+            path = sys.argv[1].split('.')[0]
+        code_writer = CodeWriter(path)
         
         while parser.advance():
             if parser.command_type == CommandType.ARITHMETIC:
