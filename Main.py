@@ -31,10 +31,18 @@ def translate_file(input_file, output_file, file_name: str):
     parser = Parser(input_file)
     code_writer = CodeWriter(output_file, file_name)
     while parser.advance():
-        if parser.command_type == CommandType.ARITHMETIC:
-            code_writer.write_arithmetic(parser.arg1)
-        if parser.command_type == CommandType.PUSH or parser.command_type == CommandType.POP:
-            code_writer.write_push_pop(parser.command_type, parser.arg1, parser.arg2)
+        match parser.command_type:
+            case CommandType.ARITHMETIC:
+                code_writer.write_arithmetic(parser.arg1)
+            case CommandType.PUSH | CommandType.POP:
+                code_writer.write_push_pop(parser.command_type, parser.arg1, parser.arg2)
+                
+            case CommandType.LABEL:
+                code_writer.write_label(parser.arg1)
+            case CommandType.GOTO:
+                code_writer.write_goto(parser.arg1)
+            case CommandType.IF:
+                code_writer.write_if(parser.arg1)
 
 if __name__ == "__main__":
     main()

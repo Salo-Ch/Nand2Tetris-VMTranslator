@@ -86,6 +86,14 @@ M=M+1"""
         "that": "THAT"
     }
 
+    if_goto_asm = """//if-goto {label}
+@SP
+AM=M-1
+D=M
+@{label}
+D;JNE
+"""
+
     def __init__(self, file, file_name: str) -> None:
         self.file = file
         self.file_name = file_name
@@ -154,6 +162,12 @@ M=M+1"""
             asm = popasm.format(comment=comment, index=index_str, seglbl=seg_offset)
 
         self.file.write(asm)
-            
-    def close(self):
-        self.file.close()
+    
+    def write_label(self, label: str):
+        self.file.write(f"//label {label}\n({label})\n")
+    
+    def write_goto(self, label: str):
+        self.file.write(f"//goto {label}\n@{label}\n0;JMP\n")
+    
+    def write_if(self, label: str):
+        self.file.write(CodeWriter.if_goto_asm.format(label=label))
