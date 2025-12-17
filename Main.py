@@ -36,13 +36,20 @@ def translate_file(input_file, output_file, file_name: str):
                 code_writer.write_arithmetic(parser.arg1)
             case CommandType.PUSH | CommandType.POP:
                 code_writer.write_push_pop(parser.command_type, parser.arg1, parser.arg2)
-                
+
             case CommandType.LABEL:
                 code_writer.write_label(parser.arg1)
             case CommandType.GOTO:
                 code_writer.write_goto(parser.arg1)
             case CommandType.IF:
                 code_writer.write_if(parser.arg1)
+            
+            case CommandType.FUNCTION:
+                code_writer.write_function(parser.arg1, parser.arg2)
+            case CommandType.RETURN:
+                code_writer.write_return()
+            case CommandType.CALL:
+                code_writer.write_call(parser.arg1, parser.arg2)
 
 if __name__ == "__main__":
     main()

@@ -94,11 +94,74 @@ D=M
 D;JNE
 """
 
+    call_push_asm = """@{label}
+D=A
+@SP
+A=M
+M=D
+@SP
+M=M+1
+"""
+    call_end_asm = """@SP
+D=M
+@5
+D=D-A
+@{nargs}
+D=D-A
+@ARG
+M=D
+@SP
+D=M
+@LCL
+M=D
+@{function}
+0;JMP
+({retaddr})
+"""
+
+    return_asm = """//return
+@SP
+A=A-1
+D=M
+@ARG
+M=D
+D=A+1
+@SP
+M=D
+@LCL
+D=M
+@R14
+AM=D-1
+D=M
+@THAT
+M=D
+@R14
+AM=M-1
+D=M
+@THIS
+M=D
+@R14
+AM=M-1
+D=M
+@ARG
+M=D
+@R14
+AM=M-1
+D=M
+@LCL
+M=D
+@R14
+AM=M-1
+A=M
+0;JMP
+"""
+
     def __init__(self, file, file_name: str) -> None:
         self.file = file
         self.file_name = file_name
 
         self.cmp_count = 0
+        self.func_count = 0
     
     def write_arithmetic(self, command: str):
         match command:
@@ -171,3 +234,26 @@ D;JNE
     
     def write_if(self, label: str):
         self.file.write(CodeWriter.if_goto_asm.format(label=label))
+    
+    def write_function(self, function: str, n_vars: int):
+        asm = f"//function {function} {n_vars}\n"
+        asm += f"({function})\n"
+        for i in range(n_vars):
+            asm += "push 0\n"
+        self.file.write(asm)
+    
+    def write_call(self, function: str, n_args: int):
+        retaddr = f"{self.file_name}.{function}$ret.{self.func_count}"
+        
+        asm = f"//call {function} {n_args}\n"
+        asm += CodeWriter.call_push_asm.format(label=retaddr)
+        asm += CodeWriter.call_push_asm.format(label="LCL")
+        asm += CodeWriter.call_push_asm.format(label="ARG")
+        asm += CodeWriter.call_push_asm.format(label="THIS")
+        asm += CodeWriter.call_push_asm.format(label="THAT")
+        asm += CodeWriter.call_end_asm.format(nargs=n_args, function=function, retaddr=retaddr)
+        self.func_count += 1
+        self.file.write(asm)
+    
+    def write_return(self):
+        self.file.write(CodeWriter.return_asm)

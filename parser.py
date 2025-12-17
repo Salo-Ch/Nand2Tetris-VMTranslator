@@ -55,13 +55,13 @@ class Parser:
                 self.command_type = CommandType.CALL
         
         match self.command_type:
-            case CommandType.PUSH | CommandType.POP:
+            case CommandType.PUSH | CommandType.POP \
+                | CommandType.FUNCTION | CommandType.CALL:
                 self.arg1 = parts[1]
                 self.arg2 = int(parts[2])
             case CommandType.ARITHMETIC:
                 self.arg1 = parts[0]
-            case CommandType.LABEL | CommandType.GOTO | CommandType.IF \
-                | CommandType.FUNCTION | CommandType.CALL:
+            case CommandType.LABEL | CommandType.GOTO | CommandType.IF:
                 self.arg1 = parts[1]
         return True
     
