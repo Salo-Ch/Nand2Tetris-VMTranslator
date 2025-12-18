@@ -14,10 +14,12 @@ def main():
         with path.open("r") as input_file:
             file_name = path.stem
             with path.with_suffix(".asm").open("w") as output_file:
+                CodeWriter(output_file, "BOOTSTRAP").write_bootstrapper()
                 translate_file(input_file, output_file, file_name)
     elif path.is_dir():
         files = (p for p in Path(sys.argv[1]).iterdir() if p.is_file() and p.suffix == ".vm")
         with (path / f"{path.name}.asm").open("w") as output_file:
+            CodeWriter(output_file, "BOOTSTRAP").write_bootstrapper()
             for file_path in files:
                 file_name = file_path.stem
                 with file_path.open("r") as input_file:

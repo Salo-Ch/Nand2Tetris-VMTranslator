@@ -18,3 +18,7 @@ function test.foo 2
     push constant 100
     sub
     return
+
+function Sys.init 0
+    label END
+    goto END

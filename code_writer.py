@@ -139,19 +139,27 @@ M=D
 """
 
     return_asm = """//return
+@LCL
+D=M
+@R14
+M=D
+@5
+A=D-A
+D=M
+@R15
+M=D
 @SP
-A=M-1
+AM=M-1
 D=M
 @ARG
 A=M
 M=D
-D=A+1
+@ARG
+D=M+1
 @SP
 M=D
-@LCL
-D=M
 @R14
-AM=D-1
+AM=M-1
 D=M
 @THAT
 M=D
@@ -170,12 +178,18 @@ AM=M-1
 D=M
 @LCL
 M=D
-@R14
-AM=M-1
+@R15
 A=M
 0;JMP
 """
 
+    bootstrap_start_asm = """//Bootstrap code
+@256
+D=A
+@SP
+M=D
+"""
+    
     def __init__(self, file, file_name: str) -> None:
         self.file = file
         self.file_name = file_name
@@ -277,3 +291,7 @@ A=M
     
     def write_return(self):
         self.file.write(CodeWriter.return_asm)
+    
+    def write_bootstrapper(self):
+        self.file.write(CodeWriter.bootstrap_start_asm)
+        self.write_call("Sys.init", 0)
