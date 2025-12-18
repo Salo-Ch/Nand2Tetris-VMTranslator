@@ -1,0 +1,20 @@
+function test.test 4
+    push constant 10
+    pop local 1
+    push constant 20
+    pop local 2
+    push constant 250
+    call test.foo 1
+    push constant 350
+    add
+    return
+
+function test.foo 2
+    push constant 6
+    pop local 0
+    push constant 7
+    pop local 1
+    push argument 0
+    push constant 100
+    sub
+    return

@@ -93,8 +93,17 @@ D=M
 @{label}
 D;JNE
 """
+    
+    function_push0_asm = \
+"""@SP
+A=M
+M=0
+@SP
+M=M+1
+"""
 
-    call_push_asm = """@{label}
+    call_push_ret_asm = \
+"""@{label}
 D=A
 @SP
 A=M
@@ -102,7 +111,17 @@ M=D
 @SP
 M=M+1
 """
-    call_end_asm = """@SP
+    call_push_frame_asm = \
+"""@{label}
+D=M
+@SP
+A=M
+M=D
+@SP
+M=M+1
+"""
+    call_end_asm = \
+"""@SP
 D=M
 @5
 D=D-A
@@ -121,9 +140,10 @@ M=D
 
     return_asm = """//return
 @SP
-A=A-1
+A=M-1
 D=M
 @ARG
+A=M
 M=D
 D=A+1
 @SP
@@ -239,18 +259,18 @@ A=M
         asm = f"//function {function} {n_vars}\n"
         asm += f"({function})\n"
         for i in range(n_vars):
-            asm += "push 0\n"
+            asm += CodeWriter.function_push0_asm
         self.file.write(asm)
     
     def write_call(self, function: str, n_args: int):
         retaddr = f"{self.file_name}.{function}$ret.{self.func_count}"
         
         asm = f"//call {function} {n_args}\n"
-        asm += CodeWriter.call_push_asm.format(label=retaddr)
-        asm += CodeWriter.call_push_asm.format(label="LCL")
-        asm += CodeWriter.call_push_asm.format(label="ARG")
-        asm += CodeWriter.call_push_asm.format(label="THIS")
-        asm += CodeWriter.call_push_asm.format(label="THAT")
+        asm += CodeWriter.call_push_ret_asm.format(label=retaddr)
+        asm += CodeWriter.call_push_frame_asm.format(label="LCL")
+        asm += CodeWriter.call_push_frame_asm.format(label="ARG")
+        asm += CodeWriter.call_push_frame_asm.format(label="THIS")
+        asm += CodeWriter.call_push_frame_asm.format(label="THAT")
         asm += CodeWriter.call_end_asm.format(nargs=n_args, function=function, retaddr=retaddr)
         self.func_count += 1
         self.file.write(asm)
