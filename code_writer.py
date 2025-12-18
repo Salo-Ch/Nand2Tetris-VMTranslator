@@ -196,6 +196,9 @@ M=D
 
         self.cmp_count = 0
         self.func_count = 0
+
+    def set_file_name(self, file_name: str):
+        self.file_name = file_name
     
     def write_arithmetic(self, command: str):
         match command:
